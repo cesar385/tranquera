@@ -64,7 +64,7 @@ main{overflow-y:auto;padding:22px clamp(14px,3vw,34px) 60px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .btn:hover{border-color:var(--mute)}
@@ -391,6 +391,16 @@ body.pub .top,body.pub .wrap{display:none}
  .cal .d{min-height:60px}.cal .ev{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- Celulares y tablets ---- */
+@media(max-width:1180px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:601px) and (max-width:1180px){.mapgrid>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}}
+@media(max-width:860px){.page{padding-bottom:8px}.phead{flex-wrap:wrap;gap:10px}.phead h1{font-size:clamp(26px,6.4vw,34px)}.scroll{-webkit-overflow-scrolling:touch}}
+@media(max-width:600px){.satbox{height:min(60vh,470px)}.satmsg{left:50px;right:54px;padding:7px 9px;font-size:11.5px!important;line-height:1.35}.mcard{padding:12px}.mbar{gap:8px}.legend{gap:6px 10px;font-size:12.5px}
+ .dlg{width:100%;max-height:calc(100dvh - 16px);border-radius:16px 16px 0 0;align-self:flex-end}.ov{align-items:flex-end;padding:0}
+ .stack select,.stack input{width:100%}.cldias>div{padding:7px 3px}}
+@media(max-width:420px){.f2{grid-template-columns:minmax(0,1fr)}.lp-nav{gap:8px;padding:8px 10px}.lp-nav .brand{font-size:17px;gap:7px}.lp-nav .brand svg{width:26px;height:26px}.lp-nav .lbtn{padding:0 6px;font-size:13.5px}.lp-nav .btn{padding:0 11px;font-size:13.5px;min-height:38px!important}}
+@media(hover:none){.mtb{width:44px;height:44px}.chip,.seg button{min-height:38px}}
 </style>
 </head>
 <body>
@@ -1631,7 +1641,7 @@ V.potreros=()=>{if(potFicha&&pot(potFicha))return fichaPot(pot(potFicha));potFic
 let LP=null;const needLeaflet=()=>LP||(LP=new Promise((ok,ko)=>{if(window.L&&L.map)return ok();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=()=>window.L?ok():ko(new Error('No se pudo cargar el mapa.'));sc.onerror=()=>{LP=null;ko(new Error('No se pudo cargar el mapa satelital (sin conexión).'))};document.head.appendChild(sc)}));
 const AGS='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const ESRI=AGS+'World_Imagery/MapServer/tile/{z}/{y}/{x}';
-const LOPT={zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,maxZoom:19};
+const LOPT={zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,maxZoom:19,zoomSnap:.25,zoomDelta:.5,tap:true};
 function capas(m,el,base=S.config.mapBase||'sat'){let ok=0,f=0;const t=L.tileLayer(base==='topo'?AGS+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}':ESRI,{maxZoom:19,maxNativeZoom:base==='topo'?19:18,attribution:'Imágenes © Esri'}).addTo(m);
  t.on('tileload',()=>{if(!ok++)try{localStorage.setItem('tq-sat','1')}catch(e){}});
  t.on('tileerror',()=>{if(++f===4&&!ok){try{localStorage.setItem('tq-sat','0')}catch(e){}if(!el.querySelector('.satmsg')){const d=document.createElement('div');d.className='satmsg';d.innerHTML='Sin imagen satelital: en la vista previa de Claude está bloqueada; con la app publicada se ve normal. Todo lo demás funciona. <button type="button">Cerrar</button>';d.querySelector('button').onclick=()=>d.remove();el.appendChild(d)}}});
