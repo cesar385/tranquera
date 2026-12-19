@@ -198,3 +198,25 @@ grant execute on function public.crear_org(text,text,jsonb,text), public.mi_cuen
 
 -- avisos en vivo cuando otro dispositivo o el bot actualizan un campo
 alter publication supabase_realtime add table public.campos;
+
+-- ───────── v2 (dic 2026): IA de respaldo y botones de arrepentimiento y baja ─────────
+create table if not exists public.ia_uso(
+  id bigint generated always as identity primary key,
+  org_id uuid not null references public.orgs on delete cascade,
+  via text not null default 'telegram',
+  creado timestamptz not null default now()
+);
+create index if not exists ia_uso_org_creado on public.ia_uso(org_id,creado);
+alter table public.ia_uso enable row level security;
+create table if not exists public.tramites(
+  codigo text primary key,
+  tipo text not null check (tipo in ('arrepentimiento','baja')),
+  email text not null,
+  nombre text not null default '',
+  motivo text not null default '',
+  resultado text not null default 'pendiente',
+  creado timestamptz not null default now()
+);
+alter table public.tramites enable row level security;
+-- sin políticas: solo el servidor (service role) puede leer y escribir estas tablas
+revoke all on public.ia_uso, public.tramites from anon, authenticated;
